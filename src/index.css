@@ -1,4 +1,4 @@
-@tailwind base;
+/* @tailwind base;
 @tailwind components;
 @tailwind utilities;
 body {
@@ -13,4 +13,110 @@ body {
 code {
   font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New',
     monospace;
+} */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Minimal page reset */
+html,
+body,
+#__next {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
+    "Helvetica Neue", Arial;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  background-color: var(--color-background, #fff);
+  color: var(--color-foreground, #0f172a);
+}
+
+/* Semantic color tokens (fallbacks) */
+:root {
+  --color-foreground: #0f172a; /* gray-900 */
+  --color-muted-foreground: #4b5563; /* gray-600 */
+  --color-background: #ffffff;
+  --color-primary: #2563eb; /* blue-600 */
+}
+
+/* Dark mode overrides */
+.dark {
+  --color-foreground: #f8fafc; /* gray-50 */
+  --color-muted-foreground: #d1d5db; /* gray-300 */
+  --color-background: #0b1220;
+}
+
+/* Small semantic utilities mapping to the CSS variables */
+.text-foreground {
+  color: var(--color-foreground);
+}
+.text-muted-foreground {
+  color: var(--color-muted-foreground);
+}
+.bg-background {
+  background-color: var(--color-background);
+}
+.text-primary {
+  color: var(--color-primary);
+}
+
+/* Smooth scroll for navbar links */
+html {
+  scroll-behavior: smooth;
+}
+
+/* Custom container (use Tailwind's container utility in markup if preferred) */
+.container {
+  max-width: 72rem; /* 1152px - matches max-w-6xl */
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: 1rem;
+  padding-right: 1rem;
+}
+
+/* Headings */
+h1,
+h2,
+h3,
+h4 {
+  font-weight: 700;
+  color: var(--color-foreground);
+}
+
+/* Single base sizes (avoid @apply/responsive @apply issues) */
+h1 {
+  font-size: 2.25rem;
+  line-height: 2.5rem;
+}
+h2 {
+  font-size: 1.875rem;
+  line-height: 2.25rem;
+}
+h3 {
+  font-size: 1.5rem;
+  line-height: 2rem;
+}
+
+/* Paragraphs */
+p {
+  font-size: 1.125rem; /* text-lg */
+  line-height: 1.625; /* leading-relaxed */
+  color: var(--color-muted-foreground);
+}
+
+/* Accessibility helpers */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border-width: 0;
 }
