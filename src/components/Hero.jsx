@@ -12,7 +12,7 @@ export default function Hero() {
           transition={{ duration: 0.6 }}
           className="text-5xl font-bold"
         >
-          Hi, I&apos;m Surya Charan
+          Hi, I&apos;M Naga Surya Charan
         </motion.h1>
 
         <motion.p
