@@ -1,68 +1,64 @@
 import { useState, useEffect, useRef } from "react";
-import { Moon, Sun, Menu, X } from "lucide-react";
+import { Menu, X } from "lucide-react";
 import { useTheme } from "next-themes";
 import ThemeToggle from "./ThemeToggle";
 
 export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [active, setActive] = useState("#home");
+
   const menuRef = useRef(null);
   const menuBtnRef = useRef(null);
 
   const { theme, resolvedTheme } = useTheme();
   const [mounted, setMounted] = useState(false);
 
-  useEffect(() => {
-    setMounted(true);
-  }, []);
+  useEffect(() => setMounted(true), []);
 
+  // Change nav style on scroll
   useEffect(() => {
-    const handleScroll = () => setScrolled(window.scrollY > 20);
+    const handleScroll = () => {
+      setScrolled(window.scrollY > 30);
+
+      // highlight active section
+      const sections = document.querySelectorAll("section[id]");
+      let current = "#home";
+      sections.forEach((section) => {
+        const top = section.offsetTop - 80;
+        if (window.scrollY >= top) current = `#${section.id}`;
+      });
+      setActive(current);
+    };
+
     window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
-  // close on outside click / Escape, lock body scroll when mobile menu open
+  // Close on outside click / Escape
   useEffect(() => {
     const onDocClick = (e) => {
       if (!menuOpen) return;
-      const target = e.target;
       if (
         menuRef.current &&
-        !menuRef.current.contains(target) &&
+        !menuRef.current.contains(e.target) &&
         menuBtnRef.current &&
-        !menuBtnRef.current.contains(target)
+        !menuBtnRef.current.contains(e.target)
       ) {
         setMenuOpen(false);
       }
     };
-    const onKey = (e) => {
-      if (e.key === "Escape") setMenuOpen(false);
-    };
+    const onKey = (e) => e.key === "Escape" && setMenuOpen(false);
 
     document.addEventListener("mousedown", onDocClick);
     document.addEventListener("touchstart", onDocClick);
     document.addEventListener("keydown", onKey);
 
-    // lock body scroll on mobile menu open
-    const prevOverflow = document.body.style.overflow;
-    if (menuOpen) document.body.style.overflow = "hidden";
-    else document.body.style.overflow = prevOverflow;
-
     return () => {
       document.removeEventListener("mousedown", onDocClick);
       document.removeEventListener("touchstart", onDocClick);
       document.removeEventListener("keydown", onKey);
-      document.body.style.overflow = prevOverflow;
     };
-  }, [menuOpen]);
-
-  useEffect(() => {
-    if (menuOpen && menuRef.current) {
-      // focus first actionable element in menu for accessibility
-      const el = menuRef.current.querySelector("a, button");
-      if (el) el.focus();
-    }
   }, [menuOpen]);
 
   const navLinks = [
@@ -77,75 +73,79 @@ export default function Navbar() {
 
   return (
     <nav
-      role="navigation"
-      aria-label="Main"
       className={`fixed top-0 left-0 w-full z-50 transition-all duration-300 ${
-        scrolled ? "bg-background/80 backdrop-blur-md shadow-sm" : "bg-transparent"
+        scrolled
+          ? "bg-background/70 backdrop-blur-md shadow-md"
+          : "bg-transparent"
       }`}
     >
       <div className="container mx-auto flex justify-between items-center py-4 px-6">
         {/* Logo */}
         <a
           href="#home"
-          className="text-2xl font-bold cursor-pointer"
-          aria-label="Go to home"
+          className="text-2xl font-extrabold tracking-tight hover:text-primary transition-colors"
         >
           Portfolio
         </a>
 
-        {/* Desktop Menu */}
-        <div className="hidden md:flex items-center gap-6">
+        {/* Desktop Nav */}
+        <div className="hidden md:flex items-center gap-8">
           {navLinks.map(({ href, label }) => (
             <a
               key={href}
               href={href}
-              className="hover:text-primary transition-colors text-sm"
+              className={`relative text-sm font-medium transition-colors duration-300 ${
+                active === href
+                  ? "text-primary"
+                  : "text-foreground/80 hover:text-primary"
+              }`}
             >
               {label}
+              {active === href && (
+                <span className="absolute -bottom-1 left-0 w-full h-[2px] bg-primary rounded-full"></span>
+              )}
             </a>
           ))}
 
-          {/* Theme Toggle (uses mounted check internally) */}
           <ThemeToggle />
         </div>
 
         {/* Mobile Menu Button */}
         <button
           ref={menuBtnRef}
-          className="md:hidden p-2 rounded-md hover:bg-muted transition focus:outline-none focus:ring-2 focus:ring-offset-2"
           onClick={() => setMenuOpen((s) => !s)}
+          className="md:hidden p-2 rounded-lg hover:bg-muted transition"
           aria-label="Toggle Menu"
-          aria-expanded={menuOpen}
-          aria-controls="mobile-menu"
         >
           {menuOpen ? <X size={22} /> : <Menu size={22} />}
         </button>
       </div>
 
       {/* Mobile Menu */}
-      {menuOpen && (
-        <div
-          id="mobile-menu"
-          ref={menuRef}
-          className="md:hidden bg-background/95 backdrop-blur-lg shadow-lg"
-        >
-          <div className="flex flex-col items-center py-6 gap-6">
-            {navLinks.map(({ href, label }) => (
-              <a
-                key={href}
-                href={href}
-                onClick={() => setMenuOpen(false)}
-                className="hover:text-primary transition-colors text-lg"
-              >
-                {label}
-              </a>
-            ))}
-
-            {/* Theme Toggle (duplicate for mobile) */}
-            <ThemeToggle />
-          </div>
+      <div
+        ref={menuRef}
+        className={`fixed top-0 right-0 h-full w-64 bg-background/95 backdrop-blur-lg shadow-xl transform transition-transform duration-300 md:hidden ${
+          menuOpen ? "translate-x-0" : "translate-x-full"
+        }`}
+      >
+        <div className="flex flex-col items-center py-16 gap-8">
+          {navLinks.map(({ href, label }) => (
+            <a
+              key={href}
+              href={href}
+              onClick={() => setMenuOpen(false)}
+              className={`text-lg font-semibold transition-colors ${
+                active === href
+                  ? "text-primary"
+                  : "text-foreground/80 hover:text-primary"
+              }`}
+            >
+              {label}
+            </a>
+          ))}
+          <ThemeToggle />
         </div>
-      )}
+      </div>
     </nav>
   );
 }

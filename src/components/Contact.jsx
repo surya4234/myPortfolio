@@ -1,9 +1,10 @@
 import React, { useState } from "react";
+import emailjs from "@emailjs/browser";
 
 export default function Contact() {
   const [form, setForm] = useState({ name: "", email: "", message: "" });
   const [submitting, setSubmitting] = useState(false);
-  const [status, setStatus] = useState(null); // null | "success" | "error"
+  const [status, setStatus] = useState(null);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -14,7 +15,9 @@ export default function Contact() {
     /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(v).toLowerCase());
 
   const isValid = () =>
-    form.name.trim().length >= 2 && validEmail(form.email) && form.message.trim().length >= 10;
+    form.name.trim().length >= 2 &&
+    validEmail(form.email) &&
+    form.message.trim().length >= 10;
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -23,11 +26,22 @@ export default function Contact() {
     setStatus(null);
 
     try {
-      // Replace with real submit (fetch/post) as needed.
-      await new Promise((res) => setTimeout(res, 800));
+      const result = await emailjs.send(
+        "service_98h2zhs",     // ✅ your service ID
+        "template_7i7mn3j",   // ✅ your template ID
+        {
+          name: form.name,
+          email: form.email,
+          message: form.message,
+        },
+        "Pg1oGIFesIoSPrPKV"   // ✅ your public key
+      );
+
+      console.log("✅ Email sent:", result.text);
       setStatus("success");
       setForm({ name: "", email: "", message: "" });
-    } catch {
+    } catch (err) {
+      console.error("❌ EmailJS error:", err);
       setStatus("error");
     } finally {
       setSubmitting(false);
@@ -35,21 +49,26 @@ export default function Contact() {
   };
 
   return (
-    <section id="contact" className="py-20 container mx-auto px-6" aria-labelledby="contact-title">
+    <section
+      id="contact"
+      className="py-20 container mx-auto px-6"
+      aria-labelledby="contact-title"
+    >
       <div className="max-w-xl mx-auto">
-        <h2 id="contact-title" className="text-3xl font-bold text-center mb-6">
+        <h2
+          id="contact-title"
+          className="text-3xl font-bold text-center mb-6"
+        >
           Contact
         </h2>
 
         <form
           onSubmit={handleSubmit}
-          className="bg-white/90 dark:bg-gray-900/80 rounded-xl shadow-md p-6 space-y-4"
+          className="bg-gradient-to-br from-blue-50/70 via-purple-50/70 to-pink-50/70 
+                     dark:from-gray-800/70 dark:via-gray-900/70 dark:to-gray-800/70
+                     backdrop-blur-md rounded-2xl shadow-xl p-6 space-y-4 border border-white/20"
           noValidate
-          aria-live="polite"
         >
-          <label htmlFor="name" className="sr-only">
-            Your name
-          </label>
           <input
             id="name"
             name="name"
@@ -58,13 +77,9 @@ export default function Contact() {
             onChange={handleChange}
             placeholder="Your Name"
             required
-            aria-required="true"
-            className="w-full p-3 border border-gray-200 dark:border-gray-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-400"
+            className="w-full p-3 border border-gray-200 dark:border-gray-700 rounded-lg focus:ring-2 focus:ring-blue-400"
           />
 
-          <label htmlFor="email" className="sr-only">
-            Your email
-          </label>
           <input
             id="email"
             name="email"
@@ -73,13 +88,9 @@ export default function Contact() {
             onChange={handleChange}
             placeholder="Your Email"
             required
-            aria-required="true"
-            className="w-full p-3 border border-gray-200 dark:border-gray-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-400"
+            className="w-full p-3 border border-gray-200 dark:border-gray-700 rounded-lg focus:ring-2 focus:ring-blue-400"
           />
 
-          <label htmlFor="message" className="sr-only">
-            Your message
-          </label>
           <textarea
             id="message"
             name="message"
@@ -87,27 +98,31 @@ export default function Contact() {
             onChange={handleChange}
             placeholder="Your Message (min 10 characters)"
             required
-            aria-required="true"
             rows={5}
-            className="w-full p-3 border border-gray-200 dark:border-gray-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-400"
+            className="w-full p-3 border border-gray-200 dark:border-gray-700 rounded-lg focus:ring-2 focus:ring-blue-400"
           />
 
           <button
             type="submit"
             disabled={!isValid() || submitting}
-            aria-busy={submitting}
-            className={`w-full py-3 rounded-lg text-white font-medium ${
-              submitting ? "bg-blue-400 cursor-wait" : "bg-gradient-to-r from-blue-600 to-purple-600 hover:opacity-95"
+            className={`w-full py-3 rounded-lg text-white font-medium transition-transform transform hover:scale-[1.02] ${
+              submitting
+                ? "bg-blue-400 cursor-wait"
+                : "bg-gradient-to-r from-blue-600 to-purple-600 hover:opacity-95"
             }`}
           >
             {submitting ? "Sending…" : "Send"}
           </button>
 
           {status === "success" && (
-            <p className="text-sm text-green-600 dark:text-green-400 mt-2">Message sent. I&apos;ll get back to you soon.</p>
+            <p className="text-sm text-green-600 mt-2">
+              ✅ Message sent. I&apos;ll get back to you soon.
+            </p>
           )}
           {status === "error" && (
-            <p className="text-sm text-red-600 dark:text-red-400 mt-2">Something went wrong. Please try again later.</p>
+            <p className="text-sm text-red-600 mt-2">
+              ❌ Something went wrong. Check console for details.
+            </p>
           )}
         </form>
       </div>

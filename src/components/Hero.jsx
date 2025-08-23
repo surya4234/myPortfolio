@@ -1,5 +1,4 @@
 import { motion } from "framer-motion";
-import FloatingBadge from "./ui/FloatingBadge";
 import MagneticButton from "./ui/MagneticButton";
 
 export default function Hero() {
@@ -9,7 +8,7 @@ export default function Hero() {
       className="min-h-screen flex items-center justify-center relative overflow-hidden pt-20"
       aria-labelledby="hero-title"
     >
-      {/* animated gradient background (falls back to static gradient if no global animation) */}
+      {/* Animated gradient background */}
       <div
         className="absolute inset-0 -z-10 bg-gradient-to-br from-blue-600 via-purple-600 to-pink-500 opacity-90"
         aria-hidden
@@ -24,7 +23,10 @@ export default function Hero() {
             transition={{ duration: 0.6 }}
             className="text-4xl sm:text-5xl font-extrabold text-gray-900 dark:text-white"
           >
-            Hi, I&apos;m Naga Surya Charan
+            Hi, I&apos;m{" "}
+            <span className="bg-gradient-to-r from-blue-500 via-purple-500 to-pink-500 bg-clip-text text-transparent">
+              Naga Surya Charan
+            </span>
           </motion.h1>
 
           <motion.p
@@ -33,7 +35,15 @@ export default function Hero() {
             transition={{ delay: 0.25 }}
             className="mt-4 text-lg text-gray-700 dark:text-gray-200 max-w-2xl mx-auto"
           >
-            Passionate software developer crafting modern, accessible, and delightful web
+            A passionate developer blending{" "}
+            <span className="font-semibold text-blue-600 dark:text-blue-400">
+              Web Development
+            </span>{" "}
+            and{" "}
+            <span className="font-semibold text-purple-600 dark:text-purple-400">
+              AI/ML
+            </span>{" "}
+            to craft intelligent, accessible, and visually engaging digital
             experiences.
           </motion.p>
 
@@ -63,20 +73,6 @@ export default function Hero() {
           </motion.div>
         </div>
       </div>
-
-      {/* Floating badges (decorative) */}
-      <FloatingBadge
-        className="top-28 left-10"
-        text="React"
-        ariaLabel="React badge"
-        pointerEvents={false}
-      />
-      <FloatingBadge
-        className="bottom-28 right-10"
-        text="JavaScript"
-        ariaLabel="JavaScript badge"
-        pointerEvents={false}
-      />
     </section>
   );
 }

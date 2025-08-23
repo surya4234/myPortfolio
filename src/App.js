@@ -6,10 +6,13 @@ import Projects from "./components/Projects";
 import Experience from "./components/Experience";
 import Contact from "./components/Contact";
 import Footer from "./components/Footer";
+import CursorGlow from "./components/CursorGlow";
+
 
 function App() {
   return (
     <div className="bg-background text-foreground min-h-screen">
+      <CursorGlow />
       <Navbar />
       <main>
         <Hero />
